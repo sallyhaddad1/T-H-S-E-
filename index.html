@@ -1,0 +1,3594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>T-H-S-E
+</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+   <style>
+       
+        body {
+            font-family: 'Inter', 'Tajawal', sans-serif; 
+            background-color: #f1f5f9; 
+            overscroll-behavior: none;
+            margin: 0;
+        }
+        .slide {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+            height: 100%;
+            overflow: hidden;
+        }
+		
+        .slide-visible {
+            display: block;
+        }
+        .slide-hidden {
+            display: none !important;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .quiz-option {
+            transition: all 0.2s ease;
+        }
+        .quiz-option.correct {
+            background-color: #d1fae5 !important;
+            border-color: #10b981 !important;
+            color: #065f46 !important;
+            font-weight: 600;
+        }
+        .quiz-option.incorrect {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #991b1b !important;
+            font-weight: 600;
+        }
+        .quiz-option:disabled:not(.correct):not(.incorrect) {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .quiz-option:disabled {
+            cursor: not-allowed;
+        }
+        .slide-content-wrapper {
+            height: calc(100% - 4rem - 1px);
+            overflow-y: auto;
+            padding-bottom: 2rem;
+        }
+        .slide-content-wrapper::-webkit-scrollbar { width: 8px; }
+        .slide-content-wrapper::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 10px; }
+        .slide-content-wrapper::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 10px; }
+        .slide-content-wrapper::-webkit-scrollbar-thumb:hover { background: #1d4ed8; }
+        #video-modal-content { width: 90%; max-width: 900px; }
+        #youtube-iframe { aspect-ratio: 16 / 9; width: 100%; height: auto; }
+        .slide-header {
+            position: sticky;
+            top: 0;
+            background-color: rgba(241, 245, 249, 0.95);
+            backdrop-filter: blur(5px);
+            padding-top: 0.25rem;
+            padding-bottom: 0.75rem;
+            z-index: 5;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        /* Placeholder style for missing images */
+        img.placeholder-image {
+            background-color: #e2e8f0;
+            border: 2px dashed #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+            font-weight: bold;
+            text-align: center;
+        }
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            position: relative;
+            /* توسيط المحتوى داخل body الجديد */
+            margin: 50px auto; 
+        }
+
+        .content-wrapper {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 50px;
+        }
+
+        .training-card {
+            background-color: #0d1b3f;
+            color: white;
+            padding: 20px;
+            border-radius: 20px;
+            width: 48%;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            min-height: 450px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            padding-top: 100px;
+        }
+
+        .card-header {
+            position: absolute;
+            top: -50px;
+            display: flex;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .image-placeholder {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background-color: white;
+            border: 5px solid #ab141c;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .image-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            opacity: 1; 
+        }
+
+        .list {
+            list-style: none;
+            padding: 0;
+            margin-top: 40px;
+            text-align: right;
+            font-size: 1.1em;
+            width: 100%;
+            padding-right: 20px;
+        }
+
+        .list li {
+            margin-bottom: 15px;
+        }
+
+        .timeline-bar {
+            position: absolute;
+            bottom: -50px;
+            left: 0;
+            right: 0;
+            height: 40px;
+            background-color: #ab141c;
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 5px;
+        }
+
+        .timeline-text {
+            color: white;
+            font-weight: bold;
+            padding: 0 20px;
+            text-transform: uppercase;
+            font-size: 1.2em;
+            position: relative;
+            height: 100%;
+            display: flex;
+            align-items: center;
+        }
+
+        .left-arrow::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -20px;
+            width: 0;
+            height: 0;
+            border-top: 20px solid transparent;
+            border-bottom: 20px solid transparent;
+            border-right: 20px solid #ab141c;
+        }
+
+        .right-arrow::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: -20px;
+            width: 0;
+            height: 0;
+            border-top: 20px solid transparent;
+            border-bottom: 20px solid transparent;
+            border-left: 20px solid #ab141c;
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen text-slate-800">
+
+    <!-- Header -->
+    <header class="bg-white shadow-md w-full p-4 z-10 flex justify-between items-center flex-shrink-0 border-b border-slate-200">
+        <div class="flex items-center min-w-0"> 
+            <div class="w-10 h-10 bg-blue-800 rounded-lg flex items-center justify-center flex-shrink-0 shadow-sm">
+                <!-- Icon representing Industrial Equipment -->
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a8 8 0 11-14.856 0M12 21a8 8 0 100-16 8 8 0 000 16z"></path></svg>
+            </div>
+            <div class="ml-3 truncate">
+                <h1 class="text-lg md:text-xl font-bold text-slate-900">T-H-S-E
+            </div>
+        </div>
+        <div class="text-sm font-medium text-slate-500 flex-shrink-0 ml-2 bg-slate-100 px-3 py-1 rounded-full" id="slide-counter">Slide 1 / 18</div>
+    </header>
+
+    <!-- Main Slide Container -->
+    <main id="slide-container" class="flex-1 overflow-hidden p-4 md:p-8 lg:p-12 relative">
+        
+        <!-- Slide 0: Title -->
+        <section id="slide-0" class="slide slide-visible flex flex-col justify-center items-center text-center p-4">
+            <div class="bg-white p-10 md:p-16 rounded-2xl shadow-xl max-w-4xl w-full border-t-8 border-blue-800">
+                <span class="block text-sm font-bold text-blue-600 uppercase tracking-widest mb-2">Target Engineering Construction - National Emirates Training</span>
+                <h1 class="text-4xl md:text-6xl font-extrabold text-slate-900 mb-6">T-H-S-E
+  <br/></h1>
+                <div class="w-24 h-1 bg-yellow-500 mx-auto mb-8 rounded-full"></div>
+                <p class="text-xl text-slate-600 mb-8 max-w-2xl mx-auto">A comprehensive competency-based course on industrial stationary assets, from Heat Exchangers to Separation Columns.</p>
+                        <button id="start-btn" class="bg-blue-800 hover:bg-blue-900 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-transform transform hover:scale-105">
+    Start Course
+</button>
+            </div>
+        </section>
+
+        <!-- Slide 1: STRATEGIC OBJECTIVES -->
+        <section id="slide-1" class="slide">
+            <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">STRATEGIC OBJECTIVES</h2>
+            <div class="slide-content-wrapper">
+                <div class="bg-white p-8 rounded-xl shadow-lg border border-slate-200">                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <!-- Session 1 Card -->
+                        <div class="bg-blue-50 p-6 rounded-xl border border-blue-100 hover:shadow-md transition-shadow">
+                            <ul class="space-y-3 text-slate-700 ml-14">
+                                <li class="flex items-start"><svg class="w-5 h-5 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                 Empowering Emirati talent through structured, hands-on training and career development pathways.</li>
+                                <li class="flex items-start"><svg class="w-5 h-5 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+								Enhancing workforce diversity and inclusion, contributing to a more balanced and representative industrial sector.</li>
+                                <li class="flex items-start"><svg class="w-5 h-5 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+								Strengthening leadership and technical competencies among UAE nationals to meet future project demands. </li>
+								  <li class="flex items-start"><svg class="w-5 h-5 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+								Supporting national sustainability and economic goals, in line with the UAE’s vision for social development. </li>
+								  <li class="flex items-start"><svg class="w-5 h-5 text-blue-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+								Improving corporate ESG performance, reinforcing our commitment to responsible and impactful business practices.</li>
+                            </ul>
+                        </div>                       
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 2:  MODE OF TRAINING-->
+<section id="slide-2" class="slide">
+
+    <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">Mode Of Training</h2>
+    <div class="slide-content-wrapper">
+        
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">
+            
+            <div class="training-card off-job w-full md:w-[45%] p-6 rounded-xl shadow relative" 
+                 style="background-color: #0d1b3f; color: white; border-radius: 20px; min-height: 450px; padding-top: 100px; margin-left: auto;">
+                
+                <div class="card-header absolute top-[-50px] w-full flex justify-center">
+                    <div class="image-placeholder w-[100px] h-[100px] rounded-full bg-white border-[5px] border-[#ab141c] overflow-hidden">
+                        <img src="images/Picture1-1.jpg" alt="Off-Job Training Image" class="w-full h-full object-cover rounded-full">
+                    </div>
+                </div>
+
+                <ul class="list list-none p-0 mt-10 text-left text-lg w-full px-5 space-y-3">
+                    <li>1. Classroom Training / Lectures</li>
+                    <li>2. Workshops & Seminars</li>
+                    <li>3. Case Studies & Problem-Solving Exercises</li>
+                    <li>4. Certification Programs</li>
+                    <li>5. Group Discussions / Brainstorming Sessions</li>
+                </ul>
+				
+                            <p style=" font-family: Helvetica, Arial, Sans-Serif; font-size: 100px; margin-top: -30px;color:pink; "> <span >&larr;</span></p>
+				         <p style="margin: center; margin-top: -30px;font-size:30px">OFF-JOB TRAINING</p>
+            </div>
+
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: #0d1b3f; color: white; border-radius: 20px; min-height: 450px; padding-top: 100px; margin-right: auto;">
+                
+                <div class="card-header absolute top-[-50px] w-full flex justify-center">
+                    <div class="image-placeholder w-[100px] h-[100px] rounded-full bg-white border-[5px] border-[#ab141c] overflow-hidden">
+                        <img src="images/Picture2-1.jpg" alt="On-Job Training Image" class="w-full h-full object-cover rounded-full">
+                    </div>
+                </div>
+
+                <ul class="list list-none p-0 mt-10 text-left text-lg w-full px-5 space-y-3">
+                    <li>1. Job Instruction Training (JIT)</li>
+                    <li>2. Coaching : One-on-one skill enhancement</li>
+                    <li>3. Mentoring : Technical and Soft Skills</li>
+                    <li>4. Buddy System : Paired with an experienced</li>
+                    <li>5. Job Rotation</li>
+                </ul>
+				<p style=" font-family: Helvetica, Arial, Sans-Serif; font-size: 100px; margin-top: -30px;color:pink; "> <span >&rarr;</span></p>
+				         <p style="margin: center; margin-top: -30px;font-size:30px">ON-JOB TRAINING</p>
+
+
+            </div>
+        </div>
+    </div>
+</section>
+
+ <!-- Slide 3: CURRICULUM -->
+        <section id="slide-3" class="slide">
+            <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">Curriculum</h2>
+            <div class="slide-content-wrapper">
+                <div class="bg-white p-6 rounded-xl shadow-md mb-6">                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="p-6 bg-slate-50 rounded-lg border border-slate-200 text-center">
+                            <p style="font-size:20px;color:black; " class="text-sm text-slate-500">Technical Foundation & Soft Skills Development.</p>
+                        </div>
+                        <div class="p-6 bg-slate-50 rounded-lg border border-slate-200 text-center relative">
+                            <p style="font-size:20px;color:black; " class="text-sm text-slate-500">Technical Development & Mentorship Program.</p>
+                        </div>
+                        <div class="p-6 bg-slate-50 rounded-lg border border-slate-200 text-center">
+                            <p style="font-size:20px;color:black; " class="text-sm text-slate-500">ON-JOB & OFF-JOB Training.</p>
+                        </div>
+                    </div>
+					<div style="display: flex; justify-content: center; align-items: center; height: 20vh; margin: 0; background-color: #f1f5f9; position: relative;">
+        <div style="
+            background-color: #d8572a; 
+            color: white; 
+            padding: 15px 15px; 
+            border-radius: 5px; 
+            font-size: 20px; 
+            font-weight: bold; 
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            width: fit-content;
+            ">
+            Progress Tracking and Performance Reviews
+        </div>
+    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 3: CURRICULUM -->
+       <section id="technical-soft-skills" class="slide min-h-screen bg-gray-100 p-8">
+
+    <div class="flex flex-col lg:flex-row gap-6 max-w-7xl mx-auto">
+
+        <div class="flex-1 bg-blue-900 text-white p-8 lg:p-12 shadow-2xl relative flex items-center justify-center min-h-[400px]">
+            <span class="text-2xl lg:text-3xl font-bold leading-snug text-center">
+                Technical Foundation & <br> Soft Skills Development
+            </span>
+            
+            <div class="absolute right-[-15px] top-1/2 transform -translate-y-1/2 w-0 h-0 
+                        border-t-[20px] border-t-transparent 
+                        border-b-[20px] border-b-transparent 
+                        border-l-[20px] border-l-blue-900 lg:block hidden">
+            </div>
+        </div>
+
+        <div class="flex-3 flex flex-col lg:flex-row gap-6">
+
+            <div class="flex-2 grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="bg-orange-600 text-white p-3 font-semibold shadow-md flex items-center justify-center text-sm">HSE</div>
+                <div class="bg-orange-600 text-white p-3 font-semibold shadow-md flex items-center justify-center text-sm">Oil & Gas overview</div>
+                <div class="bg-orange-600 text-white p-3 font-semibold shadow-md flex items-center justify-center text-sm">Process</div>
+                <div class="bg-orange-600 text-white p-3 font-semibold shadow-md flex items-center justify-center text-sm">THSE</div>
+                
+                <div class="bg-orange-600 text-white p-3 font-semibold shadow-md flex items-center justify-center text-sm">Mechanical</div>
+                <div class="bg-orange-600 text-white p-3 font-semibold shadow-md flex items-center justify-center text-sm">Material & corrosion</div>
+                <div class="bg-orange-600 text-white p-3 font-semibold shadow-md flex items-center justify-center text-sm">Piping</div>
+                <div class="bg-orange-600 text-white p-3 font-semibold shadow-md flex items-center justify-center text-sm">Instrumentation & Control</div>
+
+                <div class="bg-orange-600 text-white p-3 font-semibold shadow-md flex items-center justify-center text-sm">Electrical</div>
+                <div class="bg-orange-600 text-white p-3 font-semibold shadow-md flex items-center justify-center text-sm">Civil</div>
+                <div class="bg-orange-600 text-white p-3 font-semibold shadow-md flex items-center justify-center text-sm">Project Management</div>
+                <div class="bg-orange-600 text-white p-3 font-semibold shadow-md flex items-center justify-center text-sm">Project Engineering Management</div>
+
+                <div class="bg-orange-600 text-white p-3 font-semibold shadow-md flex items-center justify-center text-sm">Interface Management</div>
+                <div class="bg-orange-600 text-white p-3 font-semibold shadow-md flex items-center justify-center text-sm">Quality</div>
+                <div class="bg-orange-600 text-white p-3 font-semibold shadow-md flex items-center justify-center text-sm">Procurement & Sub-contracting</div>
+                <div class="bg-orange-600 text-white p-3 font-semibold shadow-md flex items-center justify-center text-sm">Contracts</div>
+
+                <div class="bg-orange-600 text-white p-3 font-semibold shadow-md flex items-center justify-center text-sm">Logistics</div>
+                <div class="bg-orange-600 text-white p-3 font-semibold shadow-md flex items-center justify-center text-sm">Construction</div>
+                <div class="bg-orange-600 text-white p-3 font-semibold shadow-md flex items-center justify-center text-sm">Project Control</div>
+                <div class="bg-orange-600 text-white p-3 font-semibold shadow-md flex items-center justify-center text-sm">Logistics Management</div>
+            </div>
+
+            <div class="flex-1 flex flex-col justify-between gap-4">
+                <div class="bg-white border-2 border-slate-300 p-4 font-bold text-lg text-slate-800 shadow-md flex items-center">Teamwork</div>
+                <div class="bg-white border-2 border-slate-300 p-4 font-bold text-lg text-slate-800 shadow-md flex items-center">Problem-Solving</div>
+                <div class="bg-white border-2 border-slate-300 p-4 font-bold text-lg text-slate-800 shadow-md flex items-center">Leadership</div>
+                <div class="bg-white border-2 border-slate-300 p-4 font-bold text-lg text-slate-800 shadow-md flex items-center">Negotiation</div>
+                <div class="bg-white border-2 border-slate-300 p-4 font-bold text-lg text-slate-800 shadow-md flex items-center">Communication Skills</div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="bg-orange-700 text-white text-center p-4 text-xl font-bold mt-8 shadow-xl max-w-7xl mx-auto">
+        Progress Tracking and Performance Reviews
+    </div>
+</section>
+
+        <!-- Slide 4: Health, Safety & Environment-->
+		 <section id="slide-4" class="slide">
+            <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">Health, Safety & Environment</h2>
+            <div class="slide-content-wrapper">
+			        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+
+         <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative mx-auto"
+     style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-left: auto; margin-right: auto;">
+    
+    <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header text-center">
+        TABLE OF CONTENTS
+    </h3>
+
+    <div class="bg-gray-100 flex flex-col h-full overflow-hidden">	
+        <div class="w-full h-full bg-slate-100 overflow-hidden mx-auto flex justify-center">
+            <img src="images/picture1.jpg"
+                 alt="صورة اجتماع تعريفي لـ HSE" 
+                 class="zoomable w-full h-full object-contain cursor-zoom-in">
+        </div>
+    </div>
+</div>
+			 </div>
+            </div>
+        </section>
+		
+		  <!-- Slide 5: SAFETY IN DESIGN-->
+<section id="slide-hse-induction" class="slide">
+    <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">SAFETY IN DESIGN
+ </h2>
+
+    <div class="slide-content-wrapper">
+           <div class="flex flex-col lg:flex-row gap-8 items-center">
+
+            <div class="flex-1"> <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200">
+                    <p class="text-slate-600 mb-4 text-base">
+                       <strong>Principles of Inherent Safety </strong>
+					   <br>   <br>
+					   The focus lies upon the designing of processes and products in such a way as :   <br>
+- to eliminate hazards completely or sufficiently.   <br>
+- minimize their magnitude and negate the need for elaborate safety systems incorporated in the design.   <br>
+- This hazard elimination or reduction is achieved via means which are inherent to the process and, as such, are permanent and inseparable from it.   <br>
+- Implement Hierarchy of Control, the most effective form of protection in the Hazard Management.    <br>
+
+                    </p>
+                </div>
+            </div>
+
+            <div class="w-1/4 bg-gray-70 flex flex-col h-full overflow-hidden"> <div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/Picture2.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                         class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+           <div class="w-1/3 bg-gray-70 flex flex-col h-full overflow-hidden"> <div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/Picture3.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                         class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+        </div>
+    </div>
+    
+</section>
+		
+		 <!-- Slide 6: SAFETY IN DESIGN-->
+<section id="slide-5" class="slide">
+    <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">SAFETY IN DESIGN
+</h2>
+    <div class="slide-content-wrapper">
+        <div class="flex flex-col lg:flex-row gap-8 items-center">
+
+            <div class="flex-1"> <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200">
+                    <p class="text-slate-600 mb-4 text-base">
+                        <strong>Process Safety : </strong><br>
+						- Manages the integrity of operating systems & processes by applying good design principles, engineering and operating practices <br>
+- All activities involved in identifying hazards and evaluating risk at facilities are addressed through HSE studies and reviews<br><br>
+                        <strong>HSE Studies : </strong><br>
+						- Shall be conducted to ensure that the risk at the facility is in tolerable region with ALARP demonstration.<br>
+- Shall be carried out in accordance with relevant ADNOC Standards.<br><br>
+ Few examples are:<br>
+1. ADNOC HSE Risk Management System Standard, HSE-RM-ST01 <br>
+2. ADNOC HSE Impact Assessment (HSEIA) Standard, HSE-RM-ST02<br>
+3. ADNOC Quantitative Risk Assessment Standard, HSE-RM-ST10<br>
+
+                    </p>
+                </div>
+            </div>
+
+            <div class="w-1/4 bg-gray-70 flex flex-col h-full overflow-hidden"> <div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/Picture4.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+	 <!-- Slide 7: SAFETY IN DESIGN-->
+<section id="slide-hse-reviews" class="slide">
+    <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header uppercase">SAFETY IN DESIGN</h2>
+    
+    <div class="slide-content-wrapper">
+        <div class="flex flex-col lg:flex-row gap-8 items-center">
+
+            <div class="flex-1 flex flex-col gap-6 w-full"> 
+                <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+                    <h3 class="text-xl font-bold text-red-700 mb-2">HSE Design Reviews</h3>
+                    <p class="text-slate-600 text-base leading-relaxed">
+                        Shall document how the design fulfils regulations, standards & norms to document the basis & assumptions for HSE
+
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex-1 w-full lg:w-1/2 flex justify-center items-center">
+                <div class="relative w-full max-w-lg">
+                    <div class="rounded-xl overflow-hidden shadow-2xl border-4 border-white">
+                        <img src="images/picture5.jpg"
+                             alt="HSE Design Reviews Cycle" 
+                             class="w-full h-auto object-contain" class="zoomable w-full h-full object-contain cursor-zoom-in">
+                    </div>
+                    
+                    </div>
+            </div>
+
+        </div>
+
+        <div class="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="bg-white p-3 rounded shadow-sm text-center border border-slate-100">
+                <span class=" font-bold" style="color:gray;">01</span> <p class="text-xs font-semibold">Inherent Safer Design (ISD) Review</p>
+            </div>
+            <div class="bg-white p-3 rounded shadow-sm text-center border border-slate-100">
+                <span class=" font-bold" style="color:blue-gray;">02</span> <p class="text-xs font-semibold">Best Available Technique (BAT) Review</p>
+            </div>
+            <div class="bg-white p-3 rounded shadow-sm text-center border border-slate-100">
+                <span class="text-sky-600 font-bold">03</span> <p class="text-xs font-semibold">Layout (Plot Plan) Review</p>
+            </div>
+            <div class="bg-white p-3 rounded shadow-sm text-center border border-slate-100">
+                <span class="text-green-600 font-bold">04</span> <p class="text-xs font-semibold">Design Review</p>
+            </div>
+            <div class="bg-white p-3 rounded shadow-sm text-center border border-slate-100">
+                <span class="text-teal-600 font-bold">05</span> <p class="text-xs font-semibold">3D Model Review</p>
+            </div>
+            <div class="bg-white p-3 rounded shadow-sm text-center border border-slate-100">
+                <span class="text-orange-500 font-bold">06</span> <p class="text-xs font-semibold">Constructability Review</p>
+            </div>
+            <div class="bg-white p-3 rounded shadow-sm text-center border border-slate-100">
+                <span class="text-red-600 font-bold">07</span> <p class="text-xs font-semibold">SIMOPs Review</p>
+            </div>
+            <div class="bg-white p-3 rounded shadow-sm text-center border border-slate-100">
+                <span class="text-purple-800 font-bold">08</span> <p class="text-xs font-semibold">Alarm Rationalization Review</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+        <!-- Slide 8: SAFETY IN DESIGN -->
+        <section id="slide-7" class="slide">
+		   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">SAFETY IN DESIGN
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">PLANT LAYOUTS
+
+</h3>
+                  <div class="bg-gray-100 flex flex-col h-full overflow-hidden">	
+						 <p style=" color: black;">
+			  <strong>Principles of General Plant Layout</strong><br>
+The layout of an installation shall reduce probability and the consequences of accidents through<br>
+1. Location<br>
+2. Separation of operation areas<br>
+3. Equipment & functions<br>
+<br>
+  <strong>Equipment Layout  </strong><br>
+1. The layout of an installation shall reduce probability and the consequences of accidents through<br>
+* Safe escape from working areas<br>
+* Efficient ventilation of hazardous areas etc.<br><br>
+2. ADNOC (Facility Layout & Safe Distances Standard, HSE Risk Management System, FERA, QRA, Management of H2S, EERA) Standards to be referred <br>
+
+				</p>
+            </div>
+            </div>
+
+			 <div class="training-card off-job w-full md:w-[45%] p-6 rounded-xl shadow relative" 
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 20px; margin-left: auto;">
+	     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">IGNITION CONTROL (HAZARDOUS AREA CLASSIFICATION)
+</h3>
+                 <div class="bg-gray-100 flex flex-col h-full overflow-hidden">
+				                 			     <p style=" color: black;">
+
+- The purpose of the Hazardous Area Classification schedule is to determine and define the extent of the hazardous
+<br>
+- Consider hazardous area criteria during the selection of non-electrical equipment which is exceeding the hazardous area temperature requirement<br>
+- Classify hazardous into the following zones as per EI-15:<br>
+1. Zone 0<br>
+2. Zone 1<br>
+3. Zone 2<br><br>
+- Hazardous Area Classification for flammable dust/powder as per IEC-60079-10-2 is:<br>
+1. Zone 20: Continuous release inside a dust containment enclosure gives rise to Zone 20 <br>
+2. Zone 21: Primary grade of release gives rise to Zone 21 <br>
+3. Zone 22: Secondary grade of release gives rise to Zone 22 <br>
+<br>
+				</p>
+
+            </div>
+            </div>
+        </div>
+    </div>
+		
+		
+         
+        </section>
+
+
+        <!-- Slide 9: SAFETY IN DESIGN -->
+        <section id="slide-8" class="slide">
+         	   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">SAFETY IN DESIGN
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">HSE CRITICAL EQUIPMENT AND SYSTEM (HSECES)
+
+</h3>
+                  <div class="bg-gray-100 flex flex-col h-full overflow-hidden">	
+						 <p style=" color: black;">
+- Carry out system level HSECES identification and tag level HSECES identification <br>
+- Develop performance standards for all identified HSECES for both project and operation phase<br>
+- Carry out assurance and verification process for the identified HSECES<br>
+<br><br></p>
+<p style=" color: black;" class="text-center"><strong >PROCESS SAFETY DESIGN</strong></p><br>
+<p style=" color: black;">
+- The safety system shall provide two level of protection to prevent or minimize the effects of an equipment failure within the process.<br>
+- In general, the two levels should be provided with functionally different types of safety devices for a wide spectrum of coverage. <br>
+
+				</p>
+            </div>
+            </div>
+
+			 <div class="training-card off-job w-full md:w-[45%] p-6 rounded-xl shadow relative" 
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 20px; margin-left: auto;">
+	     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">EMERGENCY SHUT DOWN (ESD)
+</h3>
+                 <div class="bg-gray-100 flex flex-col h-full overflow-hidden">
+				                 			     <p style=" color: black;">
+
+- The ESD system is the primary control measure for avoiding escalating fire and explosion scenarios which: 
+<br>
+** isolates and removes the inventory (EDP) from the pressurized plant as rapidly as is practicable<br>
+<br>
+<strong>Functionality</strong><br>
+- Develop ESD functionality to prevent risk of exceeding design conditions, associated with the failure of the
+ equipment and bring the plant or sub-system into safe condition.<br>
+- ESD system needs to meet the minimum required SIL rating based on SIL assessment.<br>
+<strong>ESD Design</strong><br>
+- ESD system needs to be an independent Programmable Logic Controller (PLC) and independent to all other systems.<br>
+- It needs to be designed with high integrity and reliability, coupled with safe operation.<br> 
+
+<br>
+				</p>
+
+            </div>
+            </div>
+        </div>
+    </div>
+        </section>
+
+ <!-- Slide 10: work flow -->
+        <section id="slide-9" class="slide">
+	        	   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">SAFETY IN DESIGN
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">EMERGENCY DEPRESSURIZATION (EDP)
+</h3>
+                  <div class="bg-gray-100 flex flex-col h-full overflow-hidden">	
+						 <p style=" color: black;">
+						 <strong>The principal objectives are to:</strong> <br>
+- Mitigate the consequences of a hydrocarbon release by reducing the pressure and inventory in the process section
+ <br> <br>
+- Avoid catastrophic rupture of the pressure vessels in a fire scenario, by reducing the internal pressure to lower the stress.
+<br> <br>
+<strong >Few key considerations:</strong>
+<br>
+- Connect all PSVs releasing from hydrocarbon tanks and vessels to a flare system
+<br><br>
+- Carry out flare network sizing considering "high rate emergency" depressurization
+ <br>
+				</p>
+            </div>
+            </div>
+
+			 <div class="training-card off-job w-full md:w-[45%] p-6 rounded-xl shadow relative" 
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 20px; margin-left: auto;">
+	     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Fire zones
+</h3>
+                 <div class="bg-gray-100 flex flex-col h-full overflow-hidden">
+				                 			     <p style=" color: black;">
+
+- Fire zones are areas of the plant sub-divided based on the potential for fire & explosion hazard to cause escalation, as assessed by the consequence and risk modelling which assists in managing:
+<br>
+** Separation distances between the units to prevent escalation<br>
+** Depressurization rate<br>
+** Firewater requirements
+<br><br>
+- Fire zone criteria is outlined below:
+<br>
+** Consequence modelling of reasonably worst event or loss of containment via a 25 mm (1 inch) leak thermal Radiation - 32 kW/m2 (initial release rate, T=0 minute) and 12.5 kW/m2 (T=5 minutes from initial release rate) whichever is governing; and
+<br>
+** Explosion Overpressure - 200 mbar at 1E-04/year arising from the unit.
+<br><br>
+- Partition of the fire zone is intended to limit the consequence (escalation) of credible events but is not intended to avoid the occurrence of the credible events 
+<br>
+- The fire is expected to be contained within that area and only a minor impact on adjacent fire zones. Size of the fire zone is a determining factor in the design of the active fire protection systems, ESD, emergency depressurization design, flare system, etc.
+<br> 
+
+<br>
+				</p>
+
+            </div>
+            </div>
+        </div>
+    </div>
+        </section>
+		
+		<!-- Slide 11: work flow -->
+        <section id="slide-10" class="slide">
+		   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">SAFETY IN DESIGN
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">F&G SYSTEM
+</h3>
+                  <div class="bg-gray-100 flex flex-col h-full overflow-hidden">	
+						 <p style=" color: black;">
+- Objective of Fire and Gas (F&G) detection and alarm system is to provide an early warning to personnel of potentially dangerous releases of toxic and/or flammable gas or fires, and to initiate automatic actions to reduce the effects and minimize the probability of escalation
+
+ <br> <br>
+- Integrate all detectors into an overall F&G logic system and provide an input to the emergency shutdown system for each unit 
+
+<br> <br>
+- The location, elevation & the quantity of detectors needs to be based on applicable code, best practices in industry and the applicable hazards that exist in each area
+
+<br><br>
+- Provide fixed toxic gas detectors at an elevation to cover the breathing zone of the personnel
+ <br> <br>
+- Develop F&G mapping study  <br> <br>
+- Protect detectors as far as possible against environmental effects <br> <br>
+- Specify executive actions on F&G Cause and Effects matrix : <br>
+** Incorporate a voting system to avoid spurious trips  <br>
+** Alert personnel to the potential for imminent danger by audible and visual alarms <br>
+** Provide confirmed detection system in hydrocarbon/hazardous area to initiate ESD system <br>
+
+				</p>
+            </div>
+            </div>
+
+			 <div class="training-card off-job w-full md:w-[45%] p-6 rounded-xl shadow relative" 
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 20px; margin-left: auto;">
+	     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">FIRE PROTECTION SYSTEM
+</h3>
+                 <div class="bg-gray-100 flex flex-col h-full overflow-hidden">
+				                 			     <p style=" color: black;">
+
+- Use a risk-based approach combined with adhering to code requirements to define how firefighting will be carried out on the facilities
+
+<br><br>
+- Fire Protection System includes requirements for the following:
+<br>
+** Active Fire Protection System<br>
+** Passive Fire Protection System (PFP)<br>
+** Fire Protection for Buildings
+<br><br>
+<strong>Active Fire Protection System</strong><br><br>
+- Design of firefighting systems should conform to the relevant ADNOC Standard, API, ISO, NFPA code and UAE Fire and Life Safety Code where applicable
+<br><br>
+- Designed to ensure that firewater demand is met in the largest single fire zone based upon the firewater application rates
+<br><br>
+- Design must ensure that the active fire protection system is not starved of water due to other demands on the water supply system during a fire
+<br><br>
+- Types of firefighting extinguishment agents typically used in hydrocarbon facilities are as follows:
+<br>
+1. Water<br>
+2. Foams<br>
+3. Chemical powders<br>
+4. Inert gas System
+<br> 
+
+<br>
+				</p>
+
+            </div>
+            </div>
+        </div>
+    </div>
+        </section>
+		
+		<!-- Slide 12: work flow -->
+        <section id="slide-11" class="slide">
+			  <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">SAFETY IN DESIGN
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">FIRE PROTECTION SYSTEM
+</h3>
+                  <div class="bg-gray-100 flex flex-col h-full overflow-hidden">	
+						 <p style=" color: black;">
+<strong>Passive Fire Protection System</strong>
+
+ <br> <br>
+- Generally applied on support structures, etc. to prevent escalation from a jet fire impingement or pool fire engulfment  or heat radiation
+
+<br> <br>
+- Determination of PFP requirement and fire resistance rating hours shall be decided based on FERA study, API-2218, and ADNOC Standard on Fire Detection and Protection System requirements
+
+<br><br>
+- PFP system uses a different combination of materials with various physical and chemical properties
+<br><br>
+</p>
+<p style=" color: black;" class="text-center" ><strong>PIPING SAFETY DESIGN</strong></p><br>
+	 <p style=" color: black;">
+
+<strong>Acoustic Induced Vibration</strong><br>
+- Valves passing high mass flows of gas with large pressure drops can generate high sound levels<br>
+- Check noise generated inside piping downstream of PSVs and EDPVs to ensure noise fatigue does not occurc<br>
+- Screen flare piping using approved techniques<br><br>
+<strong>Flow Induced Vibration</strong><br>
+- Carry out detailed flow induced vibration study and incorporate the recommendations in the design of Piping Systems.
+
+				</p>
+            </div>
+            </div>
+
+			 <div class="training-card off-job w-full md:w-[45%] p-6 rounded-xl shadow relative" 
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 20px; margin-left: auto;">
+	     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Paving, Drainage, Environmental Containment & Bunding
+</h3>
+                 <div class="bg-gray-100 flex flex-col h-full overflow-hidden">
+				                 			     <p style=" color: black;">
+
+<strong>Paving</strong><br>
+- Plant areas where hydrocarbon leakage may occur in normal or accidental situations shall be paved and provided with adequate slope for effective draining of flammable liquid
+<br><br>
+- Refer to ADNOC Standard for Facility Layout and Safe Distances
+<br><br>
+<strong>Drainage</strong><br>
+
+- Define principal methods of draining hydrocarbons and chemicals from operational areas
+<br><br>
+- Specify requirements for segregation of open/closed drain systems & of hazardous / non-hazardous drains
+
+<br><br>
+<strong>Bunding</strong><br>
+
+- Bund capacity be 110% volume of the largest tank + 0.3m (1 foot) freeboard for Class I, II & III flammable liquids
+<br><br>
+- For unclassified fluids (produced water etc.) tanks, 0.5 m kerbing to prevent pollution due to escape of leaks to open drain system.
+
+
+<br>
+				</p>
+
+            </div>
+            </div>
+        </div>
+    </div>
+        </section>
+		
+		 <!-- Slide 13: Minimum HSE Requirements-->
+<section id="slide-12" class="slide">
+  		  <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">SAFETY IN DESIGN
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">ELECTRICAL SAFETY & HVAC SYSTEM
+</h3>
+                  <div class="bg-gray-100 flex flex-col h-full overflow-hidden">	
+						 <p style=" color: black;">
+<strong>Electrical Safety</strong>
+
+ <br> <br>
+The electrical system requires special consideration with regard to plant safety including equipment grounding and area classification which includes
+
+<br> 
+1. Emergency Power
+2. Electrical Substations
+3. Battery Rooms
+4. Transformers
+<br><br>
+
+<strong>HVAC System</strong><br>
+- The design of HVAC systems for the buildings shall be in accordance with NFPA 90A or equivalent standards
+<br>
+- The distance between air inlet and HVAC outlet from hazardous areas shall be such that gas from the outlet cannot enter the air inlets
+<br><br>
+
+<strong>Emergency Power</strong><br>
+- Critical systems shall be provided with a power supply of sufficient capacity and duration to control   hazardous event and/or to allow an installation to be safely shutdown and evacuated.
+<br>
+- Emergency power supply generation and distribution shall be separated from normal power generation
+<br>
+- and distribution, to the extent that a local fire shall not put both systems out of operation.
+<br><br>
+Ex. Process shut down, F&G , Emergency lighting .
+
+				</p>
+            </div>
+            </div>
+
+			 <div class="training-card off-job w-full md:w-[45%] p-6 rounded-xl shadow relative" 
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 20px; margin-left: auto;">
+	     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">EMERGENCY COMMUNICATION & EMERGENCY ESCAPE/RESCUE
+</h3>
+                 <div class="bg-gray-100 flex flex-col h-full overflow-hidden">
+				                 			     <p style=" color: black;">
+
+<strong>Emergency Communication</strong><br><br>
+- An alarm system be provided so that personnel in any part of the facility are made aware of the existence of an emergency
+<br>
+- PAGA, Alarms ( Fire, Gas alarm)
+<br>
+- Flashing Alarm Beacons shall be located in all high noise areas (>85 dB (A)) and in areas where high noise levels are anticipated during emergencies (Flare, EDG , Fire Pumps) 
+<br><br>
+<strong>Emergency Escape/Rescue & Escape Routes Design Criteria
+</strong><br>
+<br>
+- Escape routes shall be incorporated in 3D models for verification during design stage
+<br>
+- The design criteria requirements are available in the Standard
+<br>
+1. Minimum Dimensions of Escape Routes (1.2 m length, 2.3 m width ) <br>
+2. Emergency Doors, Exits & Gates in Perimeter Fencing<br>
+3. Muster Areas, Windsocks, Emergency Lighting etc. 
+<br>
+				</p>
+
+            </div>
+            </div>
+        </div>
+    </div>
+</section>
+		
+		<!-- Slide 14: work flow -->
+      <section id="slide-13" class="slide">
+	  			  <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">SAFETY IN DESIGN
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">OCCUPATIONAL HEALTH & ENVIRONMENT REQUIREMENTS
+</h3>
+                  <div class="bg-gray-100 flex flex-col h-full overflow-hidden">	
+						 <p style=" color: black;">
+<strong>Occupational Health Requirements</strong>
+
+ <br> <br>
+- Facilities ensures the physical safety of employees, staff and visitors
+<br> 
+- Noise – Design to consider exposure limits are 85 dB (A) for 8 hours TWA exposure and 140 dB (C) for impulse sound pressure level exposure
+
+<br>
+- Vibrations – Potential sources of vibrations need to be reviewed and identified during the design to ensure structural integrity and occupational hazards are minimized
+
+<br>
+- Refer ADNOC Physical Hazards  Standard for Noise and Vibration requirements
+
+<br><br>
+
+<strong>Environment Requirements</strong><br>
+- All the Environmental concerns to be addressed during the design based on Pollution Prevention
+
+<br>
+- Refer to ADNOC Pollution Prevention and Control Standard & Environmental Performance Monitoring Standard for requirements
+<br>
+The design shall consider the following
+<br>
+1. Shallow Fresh Groundwater Usage<br>
+2. Topographical/Landscape Disturbance<br>
+3. Energy Efficiency 
+<br>
+
+				</p>
+            </div>
+            </div>
+
+			 <div class="training-card off-job w-full md:w-[45%] p-6 rounded-xl shadow relative" 
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 20px; margin-left: auto;">
+	     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">VENTING & FLARING
+</h3>
+                 <div class="bg-gray-100 flex flex-col h-full overflow-hidden">
+				                 			     <p style=" color: black;">
+
+<strong>Exhaust Vents</strong><br><br>
+- Ensure that any turbine or combustion motor exhaust not be a source of ignition for any hydrocarbon gas leak scenario
+<br>
+- Exhaust ducts shall be designed to be gas tight and heat insulated if necessary
+<br>
+- Consider Flame arresters for the hydrocarbon vents 
+<br>
+- Determine height of atmospheric vents to ensure that the H2S limits shall not exceed 10 ppm at 2 m level (including elevated platforms)
+
+<br><br>
+<strong>Flaring
+</strong><br>
+<br>
+- All ADNOC Projects shall ensure ‘No Flaring’ during normal operations, except fuel gas for pilot burners, hydrocarbons from process equipment and pipelines are to be released through the flare system in abnormal situations
+<br>
+- Criteria to be adopted for Flare release modelling are mandated in the Standard 
+<br>
+- Sterile radius 6.3 KW , No overlap of simultaneously working flare<br>
+- All flare associated equipment, panels etc. shall be located outside the 4.7 kW/m2
+
+<br>
+				</p>
+
+            </div>
+            </div>
+        </div>
+    </div>
+        </section>
+		
+		<!-- Slide 15: work flow -->
+      <section id="slide-14" class="slide">
+	      <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">PERSONAL PROTECTION</h2>
+
+    <div class="slide-content-wrapper">
+        <div class="grid grid-cols-1 gap-0 h-full items-stretch">
+            <div class="bg-white p-8 shadow-xl flex flex-col justify-between h-full">
+
+            <div class="bg-gray-100 flex flex-col overflow-hidden">
+                <div class="w-full h-full bg-slate-100 overflow-hidden">
+                   <img src="images/picture6.jpg"
+                        alt="صورة اجتماع تعريفي لـ HSE" 
+                        class="zoomable w-full h-full object-contain cursor-zoom-in"> </div>
+            </div>
+            </div>
+            
+        </div>
+    </div>
+</section>
+        
+		
+			 <!-- Slide 16: Implementation and Compliance -->
+<section id="slide-13" class="slide">
+    <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System</h2>
+    <div class="slide-content-wrapper">
+        <div class="flex flex-col lg:flex-row gap-8 items-center">
+
+            <div class=" flex flex-col gap-8 w-full">
+			<div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+                    <p class="text-slate-600 mb-4 text-base">
+Identify hazardous activities, the potential hazardous event and their consequences
+                    </p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+                    <p class="text-slate-600 mb-4 text-base">
+Assess and prioritize risks in cost effective manner
+                    </p>
+                </div>
+				 <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+                    <p class="text-slate-600 mb-4 text-base">
+Ensure that HSE reviews are carried out for design and operation of facilities
+                    </p>
+                </div>
+					 <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+                    <p class="text-slate-600 mb-4 text-base">
+Ensure that acquisitions and asset disposal are evaluated for HSE risks
+                    </p>
+                </div>
+					 <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+                    <p class="text-slate-600 mb-4 text-base">
+Ensure that HSE hazards from equipment and facility decommissioning are managed
+                    </p>
+                </div>
+            </div>
+
+            <div class="w-1/2 bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/Picture7.png"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+		
+	<!-- Slide 16: work flow -->
+      <section id="slide-15" class="slide">
+	    <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System</h2>
+    <div class="slide-content-wrapper">
+        <div class="flex flex-col lg:flex-row gap-8 items-center">
+
+            <div class=" flex flex-col gap-8 w-full">
+			<div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+                    <p class="text-slate-600 mb-4 text-base">
+ADNOC HSE risk management process is implemented throughout the asset life cycle using the below Risk Assessment and Management System (RAMS)
+                    </p>
+                </div>
+            </div>
+
+            <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/Picture8.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+
+        </div>
+    </div>
+        </section>	
+		
+	  <!-- Slide 17: ADNOC Life Saving Rules ‘LSR’-->
+<section id="slide-hse-induction" class="slide">
+       <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System</h2>
+    <div class="slide-content-wrapper">
+        <div class="flex flex-col lg:flex-row gap-8 items-center">
+
+            <div class=" flex flex-col gap-8 w-full">
+			<div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+			       <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">Hazard Identification and risk screening</h2>
+
+                    <p class="text-slate-600 mb-4 text-base">
+- Hazard Identification is the first step in risk assessment process<br><br>
+- This can be done using structured techniques such as HAZID, Inherently Safer Design (ISD) Review, HAZOP, SIMOPS, JSA, etc. <br><br>
+- Hazards identified for project phases are screened into Major Accident Hazards (High and High-Medium Risk Hazards) and Non-Major Accident Hazards (Medium and Low Risk hazards)
+                   <br><br>
+				  -  For operations phase, based on the risk mapping the hazards are screened into High, High-Medium, Medium and Low categories. 
+   <br>
+				   </p>
+                </div>
+            </div>
+
+            <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/Picture9.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+		
+			 <!-- Slide 18: WORK AUTHORIZATION-->
+<section id="slide-17" class="slide">
+       <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System</h2>
+    <div class="slide-content-wrapper">
+        <div class="flex flex-col lg:flex-row gap-8 items-center">
+
+            <div class=" flex flex-col gap-8 w-full">
+			<div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+			       <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">HAZID / ENVID</h2>
+
+                    <p class="text-slate-600 mb-4 text-base">
+- HAZID/ENVID study is an integral part of the project activity and shall be included in the Project Schedule 
+<br><br>
+- The type of HAZID/ENVID studies required during the asset lifecycle includes:
+ <br>
+ 1. Concept Stage and FEED Stage HAZID/ENVID  <br>
+2. Detailed Engineering Stage HAZID/ENVID <br>
+3. Construction Stage HAZID/ENVID  <br>
+4. Operation Stage HAZID/ENVID  <br>
+5. Decommissioning/Demolition Stage HAZID/ENVID
+
+ <br> <br>
+- Adjacent Table provides a description on the objectives of HAZID/ENVID on the various phases
+
+                   <br>
+				   </p>
+                </div>
+            </div>
+
+            <div class="w-1/2 bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/Picture10.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+		
+		
+		 <!-- Slide 19: CONFINED SPACE-->
+<section id="slide-18" class="slide">
+            <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System</h2>
+    <div class="slide-content-wrapper">
+        <div class="flex flex-col lg:flex-row gap-8 items-center">
+
+            <div class=" flex flex-col gap-8 w-full">
+			<div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+			       <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">HAZID / ENVID</h2>
+
+                    <p class="text-slate-600 mb-4 text-base">
+- HAZID/ENVID study is an integral part of the project activity and shall be included in the Project Schedule 
+<br><br>
+- The type of HAZID/ENVID studies required during the asset lifecycle includes:
+ <br>
+ 1. Concept Stage and FEED Stage HAZID/ENVID  <br>
+2. Detailed Engineering Stage HAZID/ENVID <br>
+3. Construction Stage HAZID/ENVID  <br>
+4. Operation Stage HAZID/ENVID  <br>
+5. Decommissioning/Demolition Stage HAZID/ENVID
+
+ <br> <br>
+- Adjacent Table provides a description on the objectives of HAZID/ENVID on the various phases
+
+                   <br>
+				   </p>
+                </div>
+            </div>
+
+            <div class="w-1/2 bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/Picture11.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+ <!-- Slide 20: CONFINED SPACE-->
+<section id="slide-19" class="slide">
+          <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System</h2>
+    <div class="slide-content-wrapper">
+        <div class="flex flex-col lg:flex-row gap-8 items-center">
+
+            <div class=" flex flex-col gap-8 w-full">
+			<div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+			       <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">HAZID METHODOLOGY</h2>
+
+                    <p class="text-slate-600 mb-4 text-base">
+The HAZID review sequence process divided into the following steps:
+<br>
+ 1. Select the appropriate Plant area/Node for review to ensure inclusion of the full study scope<br>
+2. Describe the main features of the system (layout, control measures, operating conditions, etc.) or activity<br>
+3. Select the first (or next) guideword category from the selected list as per the Standard<br>
+4. Identify and determine all potential threats and top event of the hazards<br>
+5. Assess the severity of the consequences to ‘People’, ‘Environment (accidental/unplanned)’, ‘Asset’ and ‘Reputation’ for each cause <br>
+6. Assess the likelihood of each hazard without considering safeguards<br>
+7. Assign the unmitigated risk level for each hazard
+            
+				   </p>
+				      <p class="text-slate-600 mb-4 text-base">
+8. Identify preventive and mitigation measures <br>
+9. Assess likelihood and mitigated severity of each hazard considering safeguards as per the Standard <br>
+10. Assign mitigated risk level for each hazard based on overall highest mitigated severity<br>
+11. Provide recommendations, if required <br>
+12. Apply the next guideword (relevant to the selected Hazard scenario) <br>
+13. Apply the next hazard scenario until they all have been considered  <br>
+14. Move to the next area of the plant area/Node until the whole study area has been examined
+ <br>
+
+
+                   <br>
+				   </p>
+                </div>
+            </div>
+
+            <div class="w-1/3 bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/Picture12.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+ <!-- Slide 21: BYPASSING SAFETY CONTROL-->
+<section id="slide-20" class="slide">
+            <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System</h2>
+    <div class="slide-content-wrapper">
+        <div class="flex flex-col lg:flex-row gap-8 items-center">
+
+            <div class=" flex flex-col gap-8 w-full">
+			<div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+			       <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">ENVID METHODOLOGY</h2>
+
+                    <p class="text-slate-600 mb-4 text-base">
+The sequence of the ENVID review process should be as follows:
+<br>
+ 1. Describe the main features of the facility (layout, control and monitoring measures, operating conditions, etc.) or activity
+<br>
+2. Select the first (or next) guideword category from the selected list per the Standard
+<br>
+3. Identify and determine all potential aspects and their impacts/consequences
+<br>
+4. Assess the severity of the impacts/consequences
+<br>
+5. Assess the duration of the impact
+ <br>
+6. Identify control and monitoring measures
+<br>
+7. Assign mitigated environmental impact severity ranking for each aspect as per the Standard
+
+            
+				   </p>
+				      <p class="text-slate-600 mb-4 text-base">
+8. Provide recommendations, if required
+ <br>
+9. Apply the next guideword (relevant to the selected Aspect)
+ <br>
+10. Apply the next Aspect until they all have been considered
+<br>
+11. Move to the next activity until all activities has been examined
+ <br>
+                
+				   </p>
+                </div>
+				    <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+                 <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">HAZID/ENVID STUDY TEAM
+</h2>
+				   <p class="text-slate-600 mb-4 text-base">
+- HAZID/ENVID Study team consists of:   <br>
+** HAZID/ENVID Team Chairman   <br>
+** HAZID/ENVID Secretary   <br>
+** HAZID/ENVID Team Members    <br>
+- Adjacent table illustrates the requirements of HAZID/ENVID Team   <br>
+                    </p>
+                </div>
+					    <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+                 <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">HAZID/ENVID RECOMMENDATIONS
+</h2>
+				   <p class="text-slate-600 mb-4 text-base">
+HAZID/ENVID recommendations may be in the following forms:  <br>
+<strong>** Closed (Simple) Actions </strong>- Do not ask the responding engineer to consider options. 
+   <br>
+<strong>** HOpen (Complex) Actions </strong>- An open action recommendation for further work e.g. Study etc.
+  <br>
+<strong>** Conditional Actions </strong>- The team will occasionally propose changes to one node that are conditional on the acceptance of recommendations made on another node considered earlier. 
+  <br>
+                    </p>
+                </div>
+            </div>
+
+            <div class="w-full bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/Picture13.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+ <!-- Slide 22:WORKING AT HEIGHT-->
+<section id="slide-21" class="slide">
+            <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System</h2>
+    <div class="slide-content-wrapper">
+        <div class="flex flex-col lg:flex-row gap-8 items-center">
+
+            <div class=" flex flex-col gap-8 w-full">
+			<div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+			       <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">HAZID/ENVID ACTION TRACKING AND FOLLOW-UP
+</h2>
+
+                    <p class="text-slate-600 mb-4 text-base">
+- Be resolved with an auditable, fully documented record of all actions taken, decisions and alternative solutions
+<br><br>
+ - Recommendations may be modified, referred for further consideration, or rejected due to updated information obtained during the deliberations of actions to be taken
+<br><br>
+- A formal system of review and authorisation should be adopted for the close-out of HAZID/ENVID action recommendations
+   <br><br> 
+   - The Action Close-out and Approval process is provided in adjacent figure
+
+<br><br>    
+				   </p>
+                </div>
+            </div>
+
+            <div class="w-1/3 bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/Picture14.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- Slide 23:SAFE MECHANICAL LIFTING-->
+<section id="slide-22" class="slide">
+          <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System</h2>
+    <div class="slide-content-wrapper">
+        <div class="flex flex-col lg:flex-row gap-8 items-center">
+
+            <div class=" flex flex-col gap-8 w-full">
+			<div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+			       <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">INHERENTLY SAFER DESIGN (ISD)
+
+</h2>
+
+                    <p class="text-slate-600 mb-4 text-base">
+- ISD focuses on eliminating hazards completely or sufficiently minimize their magnitude and negate the need for elaborate safety systems
+
+<br><br>
+ - Besides elimination or reduction of a hazard, ISD applies to the layers of protection in place within a system such that the strength of a layer of protection can be improved by features that are permanent and inseparable from that layer.
+
+<br><br>
+- The ISD process fits into the broader ADNOC HSE Risk Management System 
+
+<br><br>    
+				   </p>
+                </div>
+            </div>
+
+            <div class="w-1/3 bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/Picture15.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+			 <!-- Slide 24: TOXIC GAS-->
+<section id="slide-23" class="slide">
+     <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System</h2>
+    <div class="slide-content-wrapper">
+        <div class="flex flex-col lg:flex-row gap-8 items-center">
+
+            <div class=" flex flex-col gap-8 w-full">
+			<div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+                        <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">INHERENTLY SAFER DESIGN (ISD)
+</h2>
+
+                </div>
+            </div>
+
+            <div class="w-full bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/Picture16.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- Slide 25:DRIVING-->
+<section id="slide-24" class="slide p-6">
+    <h2 class="text-3xl font-bold text-slate-800 mb-6 slide-header text-center">
+        Risk Assessment and Management System
+    </h2>
+
+    <div class="slide-content-wrapper flex flex-col gap-6">
+        
+        <div class="w-full">
+            <div class="bg-white p-9 rounded-xl shadow-lg border border-slate-200">
+                <h2 class="text-2xl font-bold text-slate-800 mb-4">INHERENTLY SAFER DESIGN (ISD)</h2>
+                <p class="text-slate-700 text-lg leading-relaxed">
+                    1. ISD review at concept stage is to ensure hazards are either eliminated or reduced significantly.<br><br>
+                    2. ISD review during FEED stage to achieve inherent safe design by identifying opportunities to reduce the severity and likelihood of hazard.<br><br>
+                    3. ISD review during detailed engineering stage to achieve inherent safe design by identifying further opportunities to reduce severity and likelihood of hazards.<br><br>
+                    4. ISD review during operations stage to ensure the measures taken in earlier phases are intact and maintained to preserve the inherently safe design during the life cycle.
+                </p>
+            </div>
+        </div>
+
+        <div class="w-full " style=" justify-items: center;">
+            <div class="w-1/2 bg-slate-100 rounded-xl shadow-md overflow-hidden border border-slate-200">
+                <img src="images/Picture17.jpg"
+                     alt="HSE Meeting"
+                     class="zoomable w-full h-auto max-h-[500px] object-cover cursor-zoom-in block">
+            </div>
+        </div>
+        
+    </div>
+</section>
+<!-- Slide 26:LINE OF FIRE-->
+<section id="slide-25" class="slide">
+           <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System</h2>
+    <div class="slide-content-wrapper">
+        <div class="flex flex-col lg:flex-row gap-8 items-center">
+
+            <div class=" flex flex-col gap-8 w-full">
+			<div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+			       <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">INHERENTLY SAFER DESIGN (ISD)
+</h2>
+
+                    <p class="text-slate-600 mb-4 text-base">
+Principle ISD strategies are:<br>
+1. Minimize (Intensification or Elimination)<br>
+2. Substitute<br>
+3. Moderate <br>
+4. Simplify
+<br><br>
+The above principle strategies leads to:<br>
+1. fewer hazards;<br>
+2. fewer causes;<br>
+3. reduced consequence severity;<br>
+4. reduced consequence likelihood; and<br>
+5. fewer consequences.
+<br><br> 
+For each of the ISD principles are further assigned specific guidewords to help identify specific Inherently Safer Design opportunities. 
+
+   
+				   </p>
+                </div>
+            </div>
+
+            <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/Picture18.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+        
+		
+		<!-- Slide 27:HOT WORK-->
+<section id="slide-26" class="slide">
+     <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System</h2>
+    <div class="slide-content-wrapper">
+        <div class="flex flex-col lg:flex-row gap-8 items-center">
+
+            <div class=" flex flex-col gap-8 w-full">
+			<div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+			       <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">INHERENTLY SAFER DESIGN (ISD)
+</h2>
+
+                    <p class="text-slate-600 mb-4 text-base">
+** ISD review process starts with identification of hazards. <br>
+** For screened MAHs, ISD principles and guidewords reviewed based on the identified prompts. <br>
+** This helps in identification of potential opportunities to eliminate or reduce the severity or likelihood of the identified hazards. <br>
+** The ISD methodology is highlighted in the adjacent figure
+
+   
+				   </p>
+                </div>
+				<div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+                    <p class="text-slate-600 mb-4 text-base">
+
+<strong>ISD Review Workshop</strong><br>
+- Overview<br>
+* Chaired by an independent and competent Chairman <br>
+* ToR highlighting the nodes, guidewords, prompts, etc. shall be submitted prior to workshop
+ <br><br>
+- Nodes<br>
+* The design/facility should be divided to suitably sized nodes based on plant areas/process to ease the study and shall be documented in ISD ToR. <br>
+* The nodes and their design intent should be discussed/defined by the ISD review team during the workshop.
+  <br><br>
+- ISD Principles, Guidewords & Prompts<br>
+* MAHs applicable to the node shall be assessed against each ISD principle and guidewords as per the Standard HSE-RM-ST13<br>
+* During the workshop, efforts shall be taken by facilitator to brainstorm additional prompts based on the Standard HSE-RM-ST13 and feedback from team. 
+<br><br>
+<strong>Potential Opportunity & Feasibility</strong><br>
+For each prompts, potential opportunities to reduce the causes (threats), eliminate the hazards or reduce the severity or likelihood of the consequences shall be brainstormed and recorded
+<br><br><strong>ISD Review Chairman</strong><br>
+- Providing ISD review worksheets for all individual nodes, with headers filled up as shown in the Appendix 2 as an example in the Standard. <br>
+- 10 years of relevant industrial experience including process engineering and technical safety<br><br>
+<strong>ISD Review Secretary</strong><br>
+- Prepare and distribute ISD Review Node Lists and Worksheets; <br>
+- Record ISD Review findings; and Prepare and issue draft ISD Review Report.<br><br>
+<strong>ISD Review Team Composition</strong><br>
+All discipline (e.g. HSE Engineering, Process, Project Management, Civil etc.) as mentioned in the Standard
+
+
+
+   
+				   </p>
+                </div>
+            </div>
+
+            <div class="w-full bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/Picture19.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+		
+		
+			 <!-- Slide 28: Short Service Employee Program-->
+<section id="slide-27" class="slide">
+              <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System</h2>
+    <div class="slide-content-wrapper">
+        <div class="flex flex-col lg:flex-row gap-8 items-center">
+
+            <div class=" flex flex-col gap-8 w-full">
+			<div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+			       <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">HAZOP
+</h2>
+
+                    <p class="text-slate-600 mb-4 text-base">
+The type of HAZOP required during the Asset Development Phase includes:
+<br>
+1. FEED Stage HAZOP
+<br>
+2. Detailed Engineering Stage (EPC) HAZOP
+<br>
+
+<br><br>
+The type of HAZOP required during the Asset Operating Phase include:
+<br>
+1. Management of change (MOC) HAZOP – screening as per adjacent figure
+<br>
+2. Revalidation HAZOP
+<br><br> 
+</p>
+<p style="color:red;" >Note:</p>
+<p class="text-slate-600 mb-4 text-base"> If preliminary P&IDs are available, a HAZOP study could also be conducted at Concept Stage of the project.
+
+   
+				   </p>
+                </div>
+            </div>
+
+            <div class="w-1/2 bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/Picture20.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+		
+	 <!-- Slide 29: The Objectives -->
+<section id="slide-28" class="slide">
+        <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System</h2>
+    <div class="slide-content-wrapper">
+        <div class="flex flex-col lg:flex-row gap-8 items-center">
+
+            <div class=" flex flex-col gap-8 w-full">
+			<div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+			       <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">HAZOP PROCESS
+</h2>
+
+                    <p class="text-slate-600 mb-4 text-base">
+The HAZOP procesPhases is executed in four phases 
+<br>
+1. Definition – identifies selection of SMEs from various disciplines with appropriate skills and experience. 
+
+<br><br>
+2. Preparation Phase – includes Project Management Preparation, Consensus on guidewords to b used, facilities like meeting room, projector, refreshment etc., Terms of Reference (ToR)
+
+<br><br>
+3. Examination Phase – includes identification of all parameters of the system or process
+<br><br>
+4. Documentation Phase
+
+<br>
+   
+				   </p>
+                </div>
+            </div>
+
+            <div class="w-1/2 bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/Picture21.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>		
+		
+		   <!-- Slide 30: pic -->
+        <section id="slide-29" class="slide">
+                <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System</h2>
+    <div class="slide-content-wrapper">
+        <div class="flex flex-col lg:flex-row gap-8 items-center">
+
+            <div class=" flex flex-col gap-8 w-full">
+			<div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+			       <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">HAZOP METHODOLOGY
+</h2>
+
+                    <p class="text-slate-600 mb-4 text-base">
+The study requires a full description of the process which includes a PFD, P&ID, C&E diagram, operation and control philosophies etc. 
+<br><br>
+<strong>Nodes</strong>
+<br>
+- HAZOP study progresses through the facility node by node. 
+- Following guidance should be referred for node selection:
+1. Major equipment (e.g. Vessel, distillation column etc.);
+2. Change in process fluid state (e.g. from liquid to vapor); and
+3. Change in design and operating parameters.
+<br><br>
+<strong>Design Intent and Parameters</strong>
+<br>
+- Design operating conditions of each applicable parameter (e.g. flow, pressure, temperature, level etc.) and normal operating conditions in the node shall be established. 
+<br>
+- Design intent must be explained to HAZOP team (typically by the Process Engineer) along with the normal operating procedure.
+<br><br>
+<strong>Guidewords and Deviations </strong>
+<br>
+As provided in HSE-RM-ST04 - Hazard and operability study (HAZOP) Standard
+<br>
+  <br>
+<strong>Causes </strong>
+<br>
+- All the potential causes of the deviation should be identified by the team brainstorming. 
+<br>
+- “Double jeopardy” events shall not be considered in HAZOP study. 
+<br>
+</p>
+<p style="color:red;">
+Note:</p> 
+<p class="text-slate-600 mb-4 text-base">
+Causes identified for the deviation must be within the node being studied e.g. equipment failure should be considered within the node. The exception is the battery limit or border node. If the node starts from a battery limit, causes from upstream and downstream must also be considered.
+<br>
+<br>
+<strong>Consequences </strong>
+<br>
+ Having identified the credible causes of the deviation, the team members shall analyze and assess the significance of the consequences
+<br></p>
+<p style="color:red;">
+Note:</p> 
+<p class="text-slate-600 mb-4 text-base">
+Consequences of the deviation identified in the node being studied can be within the node or outside the node being studied. 
+ <br> <br>
+<strong>Safeguard (Controls)
+ </strong>
+<br>
+ Identify all the existing safeguards that are available
+ <br></p>
+<p style="color:red;">
+Note:</p> 
+<p class="text-slate-600 mb-4 text-base">
+Safeguard (Controls) for the scenarios can be within the node or outside the node being studied.
+<br> <br>
+<strong>Risk Assessment 
+ </strong>
+<br>
+ As per ADNOC Corporate Risk Assessment Matrix provided in Appendix 1 of the Standard
+<br> <br>
+<strong>Recommendations 
+ </strong>
+<br>
+Includes Closed (Simple) Actions, Open (Complex) Actions, Conditional Recommendations
+<br> <br>
+<strong>Linkage with LOPA 
+ </strong>
+<br>
+Identified hazards (i.e. deviations) in the HAZOP Study with the estimated severity level of 4 or above ('Major', 'Catastrophic' or 'Disastrous’) shall be further analyzed using Layer of Protection Analysis
+<br> <br>
+<strong>Use of Documentation during the Study  
+ </strong>
+<br>
+Examples PFD, P&IDs, Layouts, C&E, SDS, HMB etc.
+<br> 
+				   </p>
+                </div>
+            </div>
+
+            <div class="w-1/2 bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/Picture22.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+
+        </div>
+    </div>
+        </section>
+		
+				  <!-- Slide 31: ADNOC Work Management System ‘WMS’-->
+<section id="slide-hse-induction" class="slide">
+      <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System</h2>
+    <div class="slide-content-wrapper">
+        <div class="flex flex-col lg:flex-row gap-8 items-center">
+
+            <div class=" flex flex-col gap-8 w-full">
+			<div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+			       <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">HAZOP STUDY TEAM
+</h2>
+
+                    <p class="text-slate-600 mb-4 text-base">
+The personnel who form the core of the HAZOP Study team are:
+<br>
+1. HAZOP Team Chairman – minimum 10 years of relevant experience
+<br>
+2. HAZOP Secretary
+<br>
+3. HAZOP Team Members 
+<br><br>
+Further information on the responsibilities of the Chairman and Secretary are provided in the Standard
+<br><br>
+  HAZOP Team Members in the adjacent figure, as applicable for the study are required to be present.
+
+				   </p>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+</section>
+		
+	 <!-- Slide 32: Purpose -->
+<section id="slide-31" class="slide">
+      <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System</h2>
+    <div class="slide-content-wrapper">
+        <div class="flex flex-col lg:flex-row gap-8 items-center">
+
+            <div class=" flex flex-col gap-8 w-full">
+			<div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+			       <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">PROJECT HEALTH, SAFETY & ENVIRONMENT REVIEW (PHSER)
+</h2>
+
+                    <p class="text-slate-600 mb-4 text-base">
+PHSER involves reviewing the HSE aspects to determine any shortcomings or non-compliances for all stages of the Project/Facility.<br><br>
+PHSERs to be at each stage of the project lifecycle to in order to meet the following requirements:
+<br>
+- To ensure the health and safety of all persons, to minimize damage to its assets and to safeguard the natural environment;<br>
+- To take full account of HSE requirements for all new projects or activities; and<br>
+- To identify all HSE issues related to project activities for each stage of a project and implement corrective actions.
+<br><br>
+Timing for conducting PHSER studies for various stage of project lifecycle are:
+<br>
+<strong>
+PHSER 1 – Concept Stage<br>
+PHSER 2 – FEED Stage<br>
+PHSER 3 – Detailed Engineering Stage<br>
+PHSER 4 – Construction Stage<br>
+PHSER 5 – Commissioning Stage<br>
+PHSER 6 – Operations Stage<br>
+PHSER 7 – Decommissioning Stage<br>
+</strong>
+   
+				   </p>
+                </div>
+            </div>
+
+            <div class="w-full bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/Picture23.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>		
+
+	 <!-- Slide 33: PERMIT TO WORK ‘PTW’ -->
+<section id="slide-32" class="slide">
+    <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System </h2>
+    <div class="slide-content-wrapper">
+        <div class="flex flex-col lg:flex-row gap-8 items-start"> 
+
+
+                <div class="flex flex-col gap-4"> 
+                    <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+					    <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">PROJECT HEALTH, SAFETY & ENVIRONMENT REVIEW (PHSER)</h2>
+
+                        <h4><b> PHSER 1- CONCEPT STAGE </b></h4><br>
+                        <p class="text-slate-600 mb-0 text-base">
+                           - Objectives<br>
+1. Verifies carrying out of preliminary reviews and workshops (e.g. HAZID, ENVID, ISD, etc.) <br>
+2. Confirms consideration of HSE risks;<br>
+3. Confirms adequate Risk Management plans for Projects in sensitive areas are in place<br>
+4. Confirms Project HSE action tracking system is in place<br><br>
+- Key Requirements <br>
+1. Conducted at 80% of the conceptual design stage. <br></p>
+
+<p style="color:red">Note: </p></p>
+<p class="text-slate-600 mb-0 text-base">
+The scope of may be reduced if the project site is established and ADNOC has previously used the similar process
+ or technology (for e.g. additional identical process train, etc.).<br>
+2. Address aspects of Major Accident Hazards (MAH) and environmental impacts for project feasibility <br>
+
+                        </p>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+                        <h4><b> PHSER 2 – FEED STAGE </b></h4><br>
+                        <p class="text-slate-600 mb-0 text-base">
+                            - Objectives<br>
+1. Confirms actions from the PHSER 1 been closed or are being suitably progressed to closure for implementation in the design<br>
+2. Reviews any significant changes to the project since previous stage for any HSE concerns<br>
+3. Reviews and confirms that HSE and Inherently Safer Design (ISD) been considered<br>
+4. Reviews HSE plan and HSE Philosophy to ensure that all the HSE requirements are considered<br>
+5. Confirms appropriate HSE Studies are carried out including the ones listed in ADNOC HSEIA Standard<br><br>
+- Key Requirements <br>
+1. Conducted at 80% of the FEED Stage. <br>
+2. Ensuring all HSE related hazards have been identified and control/mitigation measures have been planned. 
+
+                        </p>
+                    </div>
+        </div>
+    </div>
+</section>
+
+
+		 <!-- Slide 34: Types Of PTW:- -->
+<section id="slide-33" class="slide">
+       <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System </h2>
+    <div class="slide-content-wrapper">
+        <div class="flex flex-col lg:flex-row gap-8 items-start"> 
+
+
+                <div class="flex flex-col gap-4"> 
+                    <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+					    <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">PROJECT HEALTH, SAFETY & ENVIRONMENT REVIEW (PHSER)</h2>
+
+                        <h4><b> PHSER 3 – Detailed Engineering Design Stage </b></h4><br>
+                        <p class="text-slate-600 mb-0 text-base">
+                           - Objectives<br>
+1. Confirms actions from the PHSER 2 been closed or are being suitably progressed to closure for implementation in the design
+ <br>
+2. Reviews any significant changes to the project since previous stage for any HSE concerns
+<br>
+3. Confirms appropriate HSE Studies are carried out including the ones listed in ADNOC HSEIA Standard
+<br><br>
+- Key Requirements <br>
+Conducted at 80% of the Detailed Engineering Stage. 
+                        </p>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+                        <h4><b> PHSER 4 – CONSTRUCTION STAGE </b></h4><br>
+                        <p class="text-slate-600 mb-0 text-base">
+                            - Objectives<br>
+1. Confirms actions from the PHSER 3 been closed or are being suitably progressed to closure for implementation in the design
+<br>
+2. Reviews any significant changes to the project since previous stage for any HSE concerns
+<br>
+3. Confirms appropriate HSE Studies been carried out including the ones listed in ADNOC HSEIA Standard
+<br>
+4. Verifies construction HSE plan is in place and implemented
+<br><br>
+- Key Requirements <br>
+1. Conducted at 50% of the Construction Stage. 
+ <br>
+2. Site visits shall be conducted to verify the contractor HSE implementation
+
+
+                        </p>
+                    </div>
+        </div>
+    </div>
+	 </div>
+</section>		
+	
+		 <!-- Slide 34: Types Of PTW:- -->
+<section id="slide-33" class="slide">
+       <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System </h2>
+    <div class="slide-content-wrapper">
+        <div class="flex flex-col lg:flex-row gap-8 items-start"> 
+
+
+                <div class="flex flex-col gap-4"> 
+                    <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+					    <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">PROJECT HEALTH, SAFETY & ENVIRONMENT REVIEW (PHSER)</h2>
+
+                        <h4><b> PHSER 5 – COMMISSIONING STAGE </b></h4><br>
+                        <p class="text-slate-600 mb-0 text-base">
+                           - Objectives<br>
+1. Confirms actions from the PHSER 4 been closed or are being suitably progressed to closure
+ <br>
+2. Reviews any significant changes to the project since previous stage for any HSE concerns
+<br>
+3. Confirms appropriate HSE Studies been carried out including the ones listed in ADNOC HSEIA Standard, HSE-RM-ST02<br>
+4. Confirms commissioning and operational personnel are adequately trained, competent<br>
+5. Confirms Emergency Response Plans and procedures have been established and tested
+<br><br>
+- Key Requirements <br>
+1. Conducted at 90% of the Construction Stage. <br>
+2. For offshore projects, appropriate to conduct PHSER in two stages (i.e. First stage before the sail 
+of the rig and Second stage prior to start-up)<br>
+3. Site visit shall be conducted to verify compliance<br>
+                        </p>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+                        <h4><b>PHSER 6 – OPERATION STAGE</b></h4><br>
+                        <p class="text-slate-600 mb-0 text-base">
+                            - Objectives<br>
+1. Confirms actions from the PHSER 5 & post start-up actions of PSSR been closed or are being suitably progressed to closure
+
+<br>
+2. Confirms appropriate HSE Studies been carried out including the ones listed in ADNOC HSEIA Standard, HSE-RM-ST02
+
+<br>
+3. Confirms Operating Facility adopts and embeds HSE design philosophies, safeguards, processes, and tasks established by the project for ongoing HSE performance of the operating facility and to meet contractual and regulatory obligations (i.e. HSEIA)
+
+<br><br>
+- Key Requirements <br>
+1. Conducted between 1year and 2years after the facility has been in 
+operation and first Operation Phase HSEIA has been completed and technically approved by GC CHSE  <br>
+2. Site visit shall be conducted to verify compliance
+
+
+                        </p>
+                    </div>
+					     <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+                        <h4><b>PHSER 7 – DECOMMISSIONING STAGE</b></h4><br>
+                        <p class="text-slate-600 mb-0 text-base">
+                            - Objectives<br>
+1. Confirms proposed decommissioning is in compliance with the ADNOC HSE Management System requirements
+
+<br>
+2. Confirms appropriate HSE Studies been carried out including the ones listed in ADNOC HSEIA Standard, HSE-RM-ST02
+
+<br>
+3. Provides assurance that adequate identification of the HSE issues associated with the Stage
+
+<br><br>
+- Key Requirements <br>
+1. Conducted at 50% of the Decommissioning Stage 
+  <br>
+2. Site visit to verify the compliance
+
+
+                        </p>
+                    </div>
+        </div>
+    </div>
+	    </div>
+</section>	
+		
+		<!-- Slide 34: Types Of PTW:- -->
+<section id="slide-33" class="slide">
+       <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System </h2>
+    <div class="slide-content-wrapper">
+        <div class="flex flex-col lg:flex-row gap-8 items-start"> 
+
+
+                <div class="flex flex-col gap-4"> 
+                    <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+					    <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">PROJECT HEALTH, SAFETY & ENVIRONMENT REVIEW (PHSER)</h2>
+
+                        <h4><b> PHSER METHODOLOGY </b></h4><br>
+                        <p class="text-slate-600 mb-0 text-base">
+PHSERs shall be effectively planned, conducted and followed up with the following key requirements:<br><br>
+- PHSER Initiation – The responsibility for initiating, forming PHSER team and scheduling PHSER as per
+ the required timeline for each PHSER lies with<br>
+1. Person in-charge of Project (e.g. Project Manager) for PHSER 1 through PHSER 5 and PHSER 7<br>
+2. Person in-charge of the operating facility PHSER 6.<br><br>
+- Terms of Reference - PHSERs shall be performed against an agreed ToR that defines the following as a minimum:<br>
+1. Scope of work<br>
+2. Information requirements<br>
+3. PHSER objectives<br>
+4. Timescale<br>
+5. Team structure<br>
+6. PHSER deliverables (e.g. draft report, final report, prioritization of recommendations, etc.)<br>
+<br><br>
+- PHSER Study Team – selected as per the Standard requirements<br><br>
+- PHSER Team Responsibilities & Competency Requirements<br>
+1. Team Leader – be an expert in facilitation and have at least 10 years relevant industrial experience <br>
+2. PHSER Secretary – have engineering background with understanding on PHSER technique<br>
+3. PHSER Team Members – be knowledgeable in their discipline(s) & familiar with the PHSER process.
+
+
+                        </p>
+                    </div>
+        </div>
+		
+            <div class="w-1/2 bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/Picture24.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+    </div>
+	    </div>
+</section>	
+
+		 <!-- Slide 34: Types Of PTW:- -->
+<section id="slide-33" class="slide">
+       <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System </h2>
+    <div class="slide-content-wrapper">
+        <div class="flex flex-col lg:flex-row gap-8 items-start"> 
+
+
+                <div class="flex flex-col gap-4"> 
+                    <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+					    <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">PROJECT HEALTH, SAFETY & ENVIRONMENT REVIEW (PHSER)</h2>
+
+                        <h4><b> PHSER METHODOLOGY </b></h4><br>
+                        <p class="text-slate-600 mb-0 text-base">
+             ** PHSER Preparation<br>
+- Information Requirements - Guidance for typical information that might be needed at each PHSER stage as per Appendix
+ 1 to Appendix 7 of the Standard<br>
+- PHSER Checklist - Each PHSER shall use a checklist in order to provide a consistent structure 
+and to prompt questions. Information given Appendix 1 to Appendix 7 of the Standard to develop PHSER checklist. <br>
+<br>
+** PHSER Reports – as a minimum to have the following contents<br>
+1. Executive Summary<br>
+2. Introduction<br>
+3. Purpose<br>
+4. Project Description<br>
+5. PHSER Scope <br>
+6. PHSER Stage Objectives<br>
+7. PHSER Checklist Items<br>
+8. Meeting Details.<br>
+9. Findings and Recommendations<br>
+10. Conclusions of Review<br>
+11. Appendices – PHSER checklists, attendance records, reference documents, list of personnel interviewed, etc. <br><br>
+   ** PHSER Findings<br>
+- All PHSER findings shall be actioned or resolved with an auditable, fully documented record of all actions and decisions taken and alternative solutions
+<br>
+- Subsequently rejected PHSER recommendations<br>
+1. Shall be subject to review by relevant technical authority and approval by the Project Manager <br>
+2. The rationale for rejection shall be documented. <br>
+3. Technical authority shall consult the respective PHSER team that carried out the PHSER before signing off the rejection of recommendation.
+
+
+                        </p>
+                    </div>
+        </div>
+    </div>
+	    </div>
+</section>	
+		
+	 <!-- Slide 8: SAFETY IN DESIGN -->
+        <section id="slide-7" class="slide">
+		   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System
+
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Analysis and evaluation
+
+</h3>
+                  <div class="bg-gray-100 flex flex-col h-full overflow-hidden">	
+						 <p style=" color: black;"><br>
+Risk assessment consists of two parts:
+<br>
+1. Risk analysis involves estimating potential consequences, should the hazard lead to a hazardous event, estimating severity of these consequences, estimating likelihood of occurrence and calculating the risk level. 
+<br>
+2. Risk evaluation refers to the process of making decisions on risk reduction requirement 
+<br>
+
+<br>
+Risk assessment may be undertaken using qualitative, semi quantitative or quantitative methods
+
+				</p>
+            </div>
+            </div>
+
+			 <div class="training-card off-job w-full md:w-[45%] p-6 rounded-xl shadow relative" 
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 20px; margin-left: auto;">
+	     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Qualitative Risk Assessment
+</h3>
+                 <div class="bg-gray-100 flex flex-col h-full overflow-hidden">
+				                 			     <p style=" color: black;">
+
+<br>
+1. In Qualitative Risk Assessment process, the risks are analyzed based on expert judgment to judge the likelihood and severity of the impact of hazardous events. 
+<br><br>
+2. The estimated severity and likelihood are determined on the Risk Matrix to assign a risk level and category
+<br><br>
+3. ADNOC Corporate Risk Matrix shall be used for carrying out qualitative risk assessments
+<br><br>
+
+				</p>
+
+            </div>
+            </div>
+        </div>
+    </div>
+		
+		
+         
+        </section>
+
+ <!-- Slide 8: SAFETY IN DESIGN -->
+        <section id="slide-7" class="slide">
+		   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System
+
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">SEMI-Quantitative Risk Assessment
+</h3>
+                  <div class="bg-gray-100 flex flex-col h-full overflow-hidden">	
+						 <p style=" color: black;"><br>
+- Semi-quantitative risk assessments uses simple consequence modelling techniques where applicable to derive estimates of the severity of the hazard consequences and event trees and failure mode assessment 
+<br><br>
+- Methods such as Scenario Based Risk Assessment (SBRA) and Layers of Protection Analysis (LOPA) shall be used for carrying out semi-quantitative risk assessments. 
+<br>
+<br>
+				</p>
+            </div>
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/Picture25.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+
+			 <div class="training-card off-job w-full md:w-[45%] p-6 rounded-xl shadow relative" 
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 20px; margin-left: auto;">
+	     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">SIL Determination
+</h3>
+                 <div class="bg-gray-100 flex flex-col h-full overflow-hidden">
+				                 			     <p style=" color: black;">
+
+<br>
+- The SIL Determination is an integral part of the risk management process to ensure that the risk is managed and demonstrated to ALARP for both project activities and operations. 
+<br><br>
+- Initially performed during the FEED Stage and updated during the EPC (Detailed Engineering) Stage 
+
+				</p>
+
+            </div>
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/Picture26.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+		
+		
+         
+        </section>
+
+		   <!-- Slide 30: pic -->
+        <section id="slide-29" class="slide">
+                <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System</h2>
+    <div class="slide-content-wrapper">
+        <div class="flex flex-col lg:flex-row gap-8 items-center">
+
+            <div class=" flex flex-col gap-8 w-full">
+			<div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 w-full">
+			       <h2 class="text-3xl font-bold text-slate-800 mb-2 slide-header">Overview of the SIL determination process
+</h2>
+
+                    <p class="text-slate-600 mb-4 text-base">
+Following are the steps in SIL Determination process:
+<br>
+1. Definition<br>
+2. Preparation<br>
+3. Examination<br>
+4. Documentation<br>
+
+				   </p>
+                </div>
+            </div>
+
+            <div class="w-1/2 bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/Picture27.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+
+        </div>
+    </div>
+        </section>
+
+ <!-- Slide 8: SAFETY IN DESIGN -->
+        <section id="slide-7" class="slide">
+		   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System
+
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">SIL Determination Methodology
+</h3>
+                  <div class="bg-gray-100 flex flex-col h-full overflow-hidden">	
+						 <p style=" color: black;"><br>
+- Layers of Protection Analysis (LOPA) is a recommended methodology to perform SIL Determination Studies
+<br><br>
+- The results of this LOPA Analysis establishes Target Mitigated Event Likelihood (TMEL)
+<br>
+<br>
+- ADNOC TMEL for each risk category is provided in Standard HSE-RM-ST05 Compliance Checklist SIL Determination<br>
+<br>
+- Minimum SIL rating for any SIF shall be SIL 1
+
+				</p>
+            </div>
+            </div>
+
+		     <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">SIL Determination Methodology
+</h3>
+                     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/Picture28.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+		
+		
+         
+        </section>
+
+ <!-- Slide 8: SAFETY IN DESIGN -->
+        <section id="slide-7" class="slide">
+		   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System
+
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">SIL Determination Methodology
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/Picture29.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+
+		            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">SIL Determination Study Team
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture30.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+		
+		
+         
+        </section>
+
+ <!-- Slide 8: SAFETY IN DESIGN -->
+        <section id="slide-7" class="slide">
+		   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System
+
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">QUANTITATIVE RISK ASSESSMENT [QRA]
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture31.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+
+		       <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">QUANTITATIVE RISK ASSESSMENT [QRA]
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture32.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+        </section>
+
+ <!-- Slide 8: SAFETY IN DESIGN -->
+        <section id="slide-7" class="slide">
+		   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System
+
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">QUANTITATIVE RISK ASSESSMENT [QRA]
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture33.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+
+		       <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">QUANTITATIVE RISK ASSESSMENT [QRA]
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture34.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+        </section>
+
+
+ <!-- Slide 8: SAFETY IN DESIGN -->
+        <section id="slide-7" class="slide">
+		   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System
+
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">QUANTITATIVE RISK ASSESSMENT [QRA]
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture35.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+
+		       <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">QUANTITATIVE RISK ASSESSMENT [QRA]
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture36.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+        </section>
+
+
+ <!-- Slide 8: SAFETY IN DESIGN -->
+        <section id="slide-7" class="slide">
+		   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System
+
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">QUANTITATIVE RISK ASSESSMENT [QRA]
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture37.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+
+		       <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">QUANTITATIVE RISK ASSESSMENT [QRA]
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture38.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+        </section>
+
+ <!-- Slide 8: SAFETY IN DESIGN -->
+        <section id="slide-7" class="slide">
+		   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System
+
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">QUANTITATIVE RISK ASSESSMENT [QRA]
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture39.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+
+		       <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">QUANTITATIVE RISK ASSESSMENT [QRA]
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture40.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+        </section>
+
+ <!-- Slide 8: SAFETY IN DESIGN -->
+        <section id="slide-7" class="slide">
+		   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System
+
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">QUANTITATIVE RISK ASSESSMENT [QRA]
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture41.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+
+		       <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">QUANTITATIVE RISK ASSESSMENT [QRA]
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture42.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+        </section>
+
+<!-- Slide 8: SAFETY IN DESIGN -->
+        <section id="slide-7" class="slide">
+		   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System
+
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">QUANTITATIVE RISK ASSESSMENT [QRA]
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture43.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+
+		       <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">QUANTITATIVE RISK ASSESSMENT [QRA]
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture44.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+        </section>
+
+<!-- Slide 8: SAFETY IN DESIGN -->
+        <section id="slide-7" class="slide">
+		   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System
+
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Fire and explosion Risk Assessment (FERA)
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture45.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+
+		       <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Fire and explosion Risk Assessment (FERA)
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture46.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+        </section>
+
+<!-- Slide 8: SAFETY IN DESIGN -->
+        <section id="slide-7" class="slide">
+		   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System
+
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Fire and explosion Risk Assessment (FERA)
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture47.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+
+		       <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Fire and explosion Risk Assessment (FERA)
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture48.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+        </section>
+
+<!-- Slide 8: SAFETY IN DESIGN -->
+        <section id="slide-7" class="slide">
+		   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System
+
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Fire and explosion Risk Assessment (FERA)
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture49.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+
+		       <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Fire and explosion Risk Assessment (FERA)
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture50.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+        </section>
+
+<!-- Slide 8: SAFETY IN DESIGN -->
+        <section id="slide-7" class="slide">
+		   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System
+
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Fire and explosion Risk Assessment (FERA)
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture51.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+
+		       <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Fire and explosion Risk Assessment (FERA)
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture52.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+        </section>
+
+<!-- Slide 8: SAFETY IN DESIGN -->
+        <section id="slide-7" class="slide">
+		   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System
+
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">ESCAPE, EVACUATION & RESCUE ASSESSMENT EERA 
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture53.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+
+		       <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">ESCAPE, EVACUATION & RESCUE ASSESSMENT EERA 
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture54.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+        </section>
+
+<!-- Slide 8: SAFETY IN DESIGN -->
+        <section id="slide-7" class="slide">
+		   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System
+
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">ESCAPE, EVACUATION & RESCUE ASSESSMENT EERA 
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture55.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+
+		       <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">ESCAPE, EVACUATION & RESCUE ASSESSMENT EERA 
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture56.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+        </section>
+
+<!-- Slide 8: SAFETY IN DESIGN -->
+        <section id="slide-7" class="slide">
+		   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System
+
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">EERA Team Competence Requirements
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture57.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+
+		       <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Emergency Systems Survivability Assessment (ESSA)
+
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture58.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+        </section>
+
+<!-- Slide 8: SAFETY IN DESIGN -->
+        <section id="slide-7" class="slide">
+		   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System
+
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Emergency Systems Survivability Assessment (ESSA)
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture59.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+
+		       <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Emergency Systems Survivability Assessment (ESSA)
+
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture60.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+        </section>
+
+<!-- Slide 8: SAFETY IN DESIGN -->
+        <section id="slide-7" class="slide">
+		   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System
+
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Emergency Systems Survivability Assessment (ESSA)
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture61.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+
+		       <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Emergency Systems Survivability Assessment (ESSA)
+
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture62.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+        </section>
+
+<!-- Slide 8: SAFETY IN DESIGN -->
+        <section id="slide-7" class="slide">
+		   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System
+
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Emergency Systems Survivability Assessment (ESSA)
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture63.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+
+		       <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">CFD DISPERSION AND EXPLOSION MODELLING 
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture64.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+        </section>
+
+<!-- Slide 8: SAFETY IN DESIGN -->
+        <section id="slide-7" class="slide">
+		   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System
+
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">CFD DISPERSION AND EXPLOSION MODELLING
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture65.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+
+		       <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">PRE Start-up SAFETY REVIEW (PSSR)
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture66.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+        </section>
+
+<!-- Slide 8: SAFETY IN DESIGN -->
+        <section id="slide-7" class="slide">
+		   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System
+
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">PRE Start-up SAFETY REVIEW (PSSR)
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture67.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+
+		       <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">PRE Start-up SAFETY REVIEW (PSSR)
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture68.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+        </section>
+
+<!-- Slide 8: SAFETY IN DESIGN -->
+        <section id="slide-7" class="slide">
+		   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System
+
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">PRE Start-up SAFETY REVIEW (PSSR)
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture69.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+
+		       <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">PRE Start-up SAFETY REVIEW (PSSR)
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture70.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+        </section>
+
+<!-- Slide 8: SAFETY IN DESIGN -->
+        <section id="slide-7" class="slide">
+		   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System
+
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Reduction measures
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture71.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+
+		       <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Alarp Principles
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture72.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+        </section>
+
+<!-- Slide 8: SAFETY IN DESIGN -->
+        <section id="slide-7" class="slide">
+		   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System
+
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">cost benefit analysis (CBA)
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture73.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+
+		       <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">COMAH - CONTROL OF MAJOR ACCIDENT HAZARDS
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture74.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+        </section>
+
+<!-- Slide 8: SAFETY IN DESIGN -->
+        <section id="slide-7" class="slide">
+		   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System
+
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">COMAH - CONTROL OF MAJOR ACCIDENT HAZARDS
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture75.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+
+		       <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">COMAH - CONTROL OF MAJOR ACCIDENT HAZARDS
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture76.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+        </section>
+
+<!-- Slide 8: SAFETY IN DESIGN -->
+        <section id="slide-7" class="slide">
+
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				 		   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">Risk Assessment and Management System
+
+</h3>
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">COMAH Review / Update Requirements
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture77.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+
+		       <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+				     <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">HSEIA PROCESS
+
+</h3>
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture78.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+        </section>
+
+<!-- Slide 8: SAFETY IN DESIGN -->
+        <section id="slide-7" class="slide">
+				 		   <h3 style="font-size: 20px;" class="text-3xl font-bold text-slate-800 mb-2 slide-header">HSEIA PROCESS
+
+</h3>
+		   <div class="slide-content-wrapper">
+        <div class="flex flex-col md:flex-row gap-8 justify-center items-stretch relative pt-20" style="padding-bottom: 80px;">  
+            <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture79.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+
+		       <div class="training-card on-job w-full md:w-[45%] p-6 rounded-xl shadow relative"
+                 style="background-color: white; color: white; border-radius: 20px; min-height: 450px; padding-top: 50px; margin-right: auto;">
+      
+			     <div class="w-xl bg-gray-70 flex flex-col h-full overflow-hidden w-90px lg:w-80px">
+			<div class="w-full h-full bg-slate-100 overflow-hidden rounded-xl shadow-md">
+                    <img src="images/picture80.jpg"
+                         alt="صورة اجتماع تعريفي لـ HSE"
+                          class="zoomable w-full h-full object-contain cursor-zoom-in">
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+        </section>
+
+
+<!-- Slide 59: Conclusion -->
+        <section id="slide-58" class="slide flex flex-col justify-center items-center text-center p-4">
+             <div class="bg-white p-10 md:p-16 rounded-2xl shadow-xl max-w-4xl w-full">
+                <div class="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-4xl mx-auto mb-6">✓</div>
+                <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900 mb-6">Course Complete</h1>
+                <p class="text-xl text-slate-600 mb-8 max-w-2xl mx-auto">Thank You</p>
+                <button onclick="location.reload()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-8 rounded-full shadow-lg">
+                    Restart Course
+                </button>
+            </div>
+        </section>
+		
+		
+   </main>
+
+
+
+    <!-- Footer: Nav -->
+       <footer class="bg-white shadow-inner p-4 z-10 flex-shrink-0 border-t border-slate-200">
+    <div class="max-w-6xl mx-auto flex justify-between items-center">
+        <button id="prev-btn" class="bg-white border border-slate-300 text-slate-700 font-bold py-2 px-6 rounded-lg shadow-sm hover:bg-slate-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+            Previous
+        </button>
+        <div class="flex-1 mx-4">
+            <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300 ease-out" style="width: 0%;"></div> 
+            </div>
+        </div>
+        <button id="next-btn" class="bg-blue-800 text-white font-bold py-2 px-6 rounded-lg shadow hover:bg-blue-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+            Next
+        </button>
+    </div>
+</footer>
+
+  <!-- Zoom Overlay -->
+<div id="zoomOverlay"
+     class="hidden fixed inset-0 bg-black/80 flex items-center justify-center overflow-hidden z-50">
+    <img id="zoomedImage"
+         class="max-w-[90%] max-h-[90%] rounded-lg transition-transform cursor-zoom-out"
+         src="">
+</div>
+
+   <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        let currentSlideIndex = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const prevButton = document.getElementById('prev-btn');
+        const nextButton = document.getElementById('next-btn');
+        const slideCounter = document.getElementById('slide-counter');
+        const progressBar = document.getElementById('progress-bar');
+        
+        // ** إضافة متغير حالة البدء وربط زر Start **
+        let isStarted = false; 
+        const startButton = document.getElementById('start-btn'); // يجب أن يكون هذا الـ ID موجوداً في HTML الشريحة 0
+        // ... (بقية المتغيرات)
+
+        const videoModal = document.getElementById('video-modal');
+        const videoModalContent = document.getElementById('video-modal-content');
+        const youtubeIframe = document.getElementById('youtube-iframe');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const playVideoBtns = document.querySelectorAll('.play-video-btn');
+
+        function showSlide(index) {
+            if (index < 0 || index >= totalSlides) return;
+            
+            slides[currentSlideIndex].classList.remove('slide-visible');
+            slides[currentSlideIndex].classList.add('slide-hidden');
+            
+            slides[index].classList.remove('slide-hidden');
+            slides[index].classList.add('slide-visible');
+            
+            currentSlideIndex = index;
+            updateNavigation();
+            
+            // Scroll top content
+            const content = slides[index].querySelector('.slide-content-wrapper');
+            if (content) content.scrollTop = 0;
+        }
+
+        function updateNavigation() {
+            slideCounter.textContent = `Slide ${currentSlideIndex + 1} / ${totalSlides}`;
+            const progressPercentage = ((currentSlideIndex + 1) / totalSlides) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            
+            prevButton.disabled = (currentSlideIndex === 0);
+            
+            // ** المنطق المُعدّل لزر Next **
+            // يتم التعطيل فقط إذا: 
+            // 1. كنا في الشريحة الأخيرة.
+            // 2. أو كنا في الشريحة 0 ولم نضغط على Start بعد.
+            const shouldBeDisabled = (currentSlideIndex === totalSlides - 1) || 
+                                     (currentSlideIndex === 0 && !isStarted);
+                                     
+            nextButton.disabled = shouldBeDisabled;
+        }
+
+        prevButton.addEventListener('click', () => showSlide(currentSlideIndex - 1));
+        
+        // ** ملاحظة: زر Next سيتفعل تلقائياً بعد الانتقال للشريحة 1 **
+        nextButton.addEventListener('click', () => showSlide(currentSlideIndex + 1));
+
+        // ** مستمع حدث زر Start (التعديل الرئيسي) **
+        if (startButton) {
+            startButton.addEventListener('click', () => {
+                isStarted = true; // تفعيل حالة البدء
+                
+                // الانتقال إلى الشريحة التالية (الشريحة 1)
+                showSlide(currentSlideIndex + 1);
+                
+                // إخفاء زر Start بعد بدء الدورة
+                // إذا لم تكن تريد إخفاءه، احذف السطر التالي
+                startButton.classList.add('hidden'); 
+            });
+        }
+        
+        // ... (بقية أكواد الـ Video Modals والـ Zoom)
+
+        const zoomableImages = document.querySelectorAll(".zoomable");
+        const overlay = document.getElementById("zoomOverlay");
+        const zoomImg = document.getElementById("zoomedImage");
+
+        let scale = 1;
+        let isDragging = false;
+        let startX, startY;
+        let translateX = 0;
+        let translateY = 0;
+
+        zoomableImages.forEach(img => {
+            img.addEventListener("click", () => {
+                zoomImg.src = img.src;
+                scale = 1;
+                translateX = 0;
+                translateY = 0;
+                zoomImg.style.transform = `translate(0px, 0px) scale(1)`;
+                overlay.classList.remove("hidden");
+            });
+        });
+
+        overlay.addEventListener("click", (e) => {
+            if (e.target === overlay) {
+                overlay.classList.add("hidden");
+            }
+        });
+
+        zoomImg.addEventListener("wheel", (e) => {
+            e.preventDefault();
+            scale += e.deltaY < 0 ? 0.1 : -0.1;
+            if (scale < 1) scale = 1;
+            if (scale > 5) scale = 5;
+            zoomImg.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+        });
+
+        zoomImg.addEventListener("mousedown", (e) => {
+            if (scale <= 1) return;
+            isDragging = true;
+            zoomImg.style.cursor = "grabbing";
+            startX = e.clientX - translateX;
+            startY = e.clientY - translateY;
+        });
+
+        zoomImg.addEventListener("mousemove", (e) => {
+            if (!isDragging) return;
+            translateX = e.clientX - startX;
+            translateY = e.clientY - startY;
+            zoomImg.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+        });
+
+        zoomImg.addEventListener("mouseup", () => {
+            isDragging = false;
+            zoomImg.style.cursor = "grab";
+        });
+
+        zoomImg.addEventListener("mouseleave", () => {
+            isDragging = false;
+        });
+        
+        // تهيئة البدء
+        updateNavigation();
+    });
+</script>
+
+</body>
+</html>
